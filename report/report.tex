@@ -1,0 +1,500 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{mathptmx}
+
+% ── No page numbers, no headers ──────────────────────────────
+\pagestyle{empty}
+
+% ── Font sizes: 16pt chapters, 14pt sections, 12pt body ──────
+\titleformat{\chapter}[block]
+  {\normalfont\fontsize{16}{20}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{10pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{14}{17}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{15}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+% ── Code style: black only ────────────────────────────────────
+\lstdefinestyle{mongostyle}{
+  basicstyle=\ttfamily\fontsize{10}{13}\selectfont,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  showstringspaces=false,
+  rulecolor=\color{black},
+  commentstyle=\normalfont,
+  keywordstyle=\normalfont,
+  stringstyle=\normalfont
+}
+\lstset{style=mongostyle}
+
+\begin{document}
+\setstretch{1.5}
+
+% ── Title Page ────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\fontsize{16}{20}\selectfont\bfseries BankVault Analytics\\[0.5em]}
+  {\fontsize{14}{18}\selectfont A Banking System Dashboard Demonstrating\\Advanced MongoDB Query Capabilities\\[2em]}
+  \rule{\linewidth}{0.5pt}\\[1em]
+  {\fontsize{12}{15}\selectfont\textbf{Subject:} Database Management Systems Lab\\[0.4em]}
+  {\fontsize{12}{15}\selectfont\textbf{Topic:} Full-Stack Data Engineering Project\\[2em]}
+  \vfill
+  {\fontsize{12}{15}\selectfont Submitted by: \textbf{[Student Name]}\\[0.3em]}
+  {\fontsize{12}{15}\selectfont Roll No: \textbf{[Roll Number]}\\[0.3em]}
+  {\fontsize{12}{15}\selectfont Course: \textbf{[Course Name]}\\[0.3em]}
+  {\fontsize{12}{15}\selectfont Institution: \textbf{[Institution Name]}\\[0.3em]}
+  {\fontsize{12}{15}\selectfont Academic Year: \textbf{2025--2026}\\[2em]}
+  \rule{\linewidth}{0.5pt}\\[1em]
+  {\fontsize{12}{15}\selectfont\today}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════
+\chapter{1.\enspace Introduction}
+% ══════════════════════════════════════════════════════════════
+
+\section{Project Overview}
+BankVault Analytics is a full-stack data engineering project that simulates a real-world banking analytics dashboard. The project demonstrates advanced MongoDB querying capabilities through a rich banking dataset consisting of 50 realistic customer documents stored in a single \texttt{customers} collection within the \texttt{bankvault} MongoDB database.
+
+The system is built using the MEAN-adjacent stack: Node.js and Express.js on the backend, Mongoose ODM for schema definition and database interaction, and a vanilla HTML/CSS/JavaScript single-page application on the frontend.
+
+\section{Motivation}
+Modern banking institutions handle massive volumes of transactional data. Efficient querying, indexing, and aggregation are critical for generating real-time insights such as branch performance, loan risk profiling, and anomaly detection. This project bridges the gap between theoretical MongoDB concepts and practical banking-domain application.
+
+\section{Scope}
+The project covers:
+\begin{itemize}[leftmargin=1.5cm]
+  \item Design and creation of a normalized MongoDB schema with embedded documents
+  \item Seeding of 50 realistic banking records using \texttt{insertMany()}
+  \item Implementation of 14 distinct API endpoints, each demonstrating a different MongoDB concept
+  \item An interactive dark-themed dashboard to execute and visualize query results
+  \item Index strategies including compound, sparse, partial, unique, and single-field indexes
+\end{itemize}
+
+\section{Technology Stack}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Layer} & \textbf{Technology} \\
+\midrule
+Backend Runtime   & Node.js v18+ \\
+Web Framework     & Express.js v4.18 \\
+ODM               & Mongoose v7.6 \\
+Database          & MongoDB (local) v6+ \\
+Frontend          & HTML5, CSS3, Vanilla JavaScript \\
+Fonts             & Google Fonts (Syne, Space Mono) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{2.\enspace Problem Statement}
+% ══════════════════════════════════════════════════════════════
+
+\section{Background}
+Banking systems generate thousands of transactions daily. Decision-makers require fast, accurate insights drawn from complex, nested data. Traditional SQL databases struggle with flexible schemas and nested arrays, whereas MongoDB's document model is a natural fit for embedding transaction history within a customer record.
+
+\section{Problem Definition}
+Design and implement a banking analytics system that:
+\begin{enumerate}[leftmargin=1.5cm]
+  \item Models realistic customer banking data including embedded transactions, loans, cards, and feedback using a single denormalized MongoDB document.
+  \item Demonstrates the full spectrum of MongoDB querying, from simple \texttt{find()} with projections to multi-stage aggregation pipelines.
+  \item Implements and demonstrates multiple index types to accelerate common banking queries.
+  \item Provides an interactive web dashboard so analysts can run queries live and observe both the MongoDB shell-equivalent query and the results simultaneously.
+\end{enumerate}
+
+\section{Challenges Addressed}
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Nested data queries:} Querying within embedded arrays using \texttt{\$unwind} and \texttt{\$push}.
+  \item \textbf{Conditional aggregation:} Computing credit vs. debit sums per customer using \texttt{\$cond}.
+  \item \textbf{Index optimization:} Demonstrating partial and sparse indexes that avoid unnecessary index bloat.
+  \item \textbf{Pivot operations:} Pivoting gender distribution by city using a double \texttt{\$group} with \texttt{\$cond}.
+  \item \textbf{Schema design:} Balancing denormalization for read performance with referential integrity via Mongoose validators.
+\end{itemize}
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{3.\enspace Specific Requirements}
+% ══════════════════════════════════════════════════════════════
+
+\section{Functional Requirements}
+
+\subsection{FR1 --- Database Schema}
+The system must implement a Mongoose schema for the \texttt{customers} collection containing customer demographics, account details, embedded transactions array, embedded loan/card/feedback objects, and a boolean anomaly flag.
+
+\subsection{FR2 --- Data Seeding}
+A standalone \texttt{seed.js} must insert exactly 50 documents using \texttt{insertMany()} with Indian names and cities, balances between Rs.10,000 and Rs.5,00,000, each customer having 2--5 transactions, and approximately 20\% anomaly flags.
+
+\subsection{FR3 --- API Endpoints}
+14 REST endpoints must be implemented, each returning \texttt{\{queryName, mongoQuery, result\}}.
+
+\subsection{FR4 --- Frontend Dashboard}
+A single-page HTML dashboard must display 14 query cards in 4 sidebar sections, show the raw MongoDB query, render results as tables or bar charts, and include a live clock and MongoDB status badge.
+
+\section{Non-Functional Requirements}
+
+\begin{longtable}{>{\bfseries}p{3.2cm}p{9.8cm}}
+\toprule
+\textbf{Category} & \textbf{Requirement} \\
+\midrule
+\endhead
+Performance    & All read queries complete within 200ms on local MongoDB. \\
+Reliability    & Server handles errors gracefully and returns descriptive error JSON. \\
+Usability      & Dashboard operable without a user manual. \\
+Maintainability & Each route has a \texttt{// SYLLABUS:} comment for traceability. \\
+Portability    & Runs on any OS with Node.js v18+ and MongoDB v6+. \\
+\bottomrule
+\end{longtable}
+
+\section{Index Requirements}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Index Type} & \textbf{Field(s)} & \textbf{Purpose} \\
+\midrule
+Unique       & \texttt{customerId}             & Prevent duplicate customer records \\
+Compound     & \texttt{city + accountType}     & Branch-wise account type reports \\
+Sparse       & \texttt{loan.loanId}            & Skip non-borrowing customers \\
+Partial      & \texttt{accountBalance > 50000} & VIP customer fast lookup \\
+Single-field & \texttt{age}                    & Age-based product eligibility queries \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{4.\enspace Context Level Diagram and Data Flow Diagram}
+% ══════════════════════════════════════════════════════════════
+
+\section{DFD Level 0 --- Context Diagram}
+The context diagram models BankVault Analytics as a single black-box process with two external entities and one data store.
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{External Entity 1 --- Bank Analyst / Dashboard User:} Sends query requests to the system and receives formatted query results (tables, bar charts, JSON trees).
+  \item \textbf{External Entity 2 --- Database Administrator:} Seeds and configures the database; receives index information and execution stats.
+  \item \textbf{Data Store --- MongoDB (bankvault):} Stores all customer documents; the system reads and writes to it.
+\end{itemize}
+
+See \texttt{report/dfd\_level0.puml} for the PlantUML source of this diagram.
+
+\section{DFD Level 1}
+Level 1 decomposes the central system into six sub-processes:
+
+\begin{center}
+\begin{tabular}{clp{7cm}}
+\toprule
+\textbf{Process} & \textbf{Name} & \textbf{Description} \\
+\midrule
+1.0 & Express API Request Router     & Receives HTTP requests, routes to correct sub-processor \\
+2.0 & Collection Query Processor     & Handles \texttt{find()}, \texttt{findOne()}, \texttt{countDocuments()} (Q1--Q4) \\
+3.0 & Update Operation Processor     & Handles \texttt{updateMany()}, \texttt{updateOne()}, \texttt{\$push} (Q5--Q7) \\
+4.0 & Aggregation Pipeline Processor & Handles pipelines with \texttt{\$group}, \texttt{\$unwind} (Q8--Q11) \\
+5.0 & Index Manager and Explain      & Handles \texttt{explain()}, \texttt{getIndexes()} (Q12--Q14) \\
+6.0 & Frontend Result Renderer       & Renders tables, bar charts, JSON trees in the browser \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Data Stores: \textbf{D1} --- \texttt{customers} collection, \textbf{D2} --- MongoDB Index Catalog.
+
+See \texttt{report/dfd\_level1.puml} for the PlantUML source of the Level 1 diagram.
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{5.\enspace System Specification}
+% ══════════════════════════════════════════════════════════════
+
+\section{Hardware Requirements}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Minimum Specification} \\
+\midrule
+Processor & Intel Core i3 or equivalent \\
+RAM       & 4 GB (8 GB recommended) \\
+Storage   & 500 MB free disk space \\
+Network   & Localhost (no internet required after npm install) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Software Requirements}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Software} & \textbf{Version} & \textbf{Purpose} \\
+\midrule
+Node.js    & v18+    & Backend JavaScript runtime \\
+npm        & v9+     & Package manager \\
+MongoDB    & v6+     & Local NoSQL database server \\
+Express.js & v4.18.2 & HTTP server framework \\
+Mongoose   & v7.6.3  & ODM --- schema and DB abstraction \\
+cors       & v2.8.5  & Cross-Origin Resource Sharing \\
+nodemon    & v3.0.2  & Dev auto-restart (optional) \\
+Browser    & Chrome 90+ & Dashboard rendering \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Project File Structure}
+
+\begin{lstlisting}[numbers=none]
+bankvault/
+  server.js          - Express app, Mongoose connection, index logging
+  seed.js            - Generates and inserts 50 customer documents
+  package.json       - Project metadata and dependencies
+  models/
+    Customer.js      - Mongoose schema with all indexes defined
+  routes/
+    queries.js       - 14 API endpoints (GET + PUT)
+  public/
+    index.html       - Single-page dashboard (HTML + CSS + JS)
+  report/
+    report.tex       - This LaTeX report
+    dfd_level0.puml  - PlantUML DFD Level 0
+    dfd_level1.puml  - PlantUML DFD Level 1
+\end{lstlisting}
+
+\section{Mongoose Schema Design}
+
+\begin{lstlisting}[language=javascript]
+const CustomerSchema = new mongoose.Schema({
+  customerId:     { type: String, required: true, unique: true },
+  firstName:      { type: String, required: true },
+  age:            { type: Number, min: 18, max: 90 },
+  accountType:    { type: String,
+                    enum: ['Savings','Current','Fixed Deposit'] },
+  accountBalance: { type: Number, default: 0 },
+  transactions:   [TransactionSchema],   // embedded array
+  loan:           LoanSchema,            // embedded object
+  card:           CardSchema,            // embedded object
+  feedback:       FeedbackSchema,        // embedded object
+  anomaly:        { type: Boolean, default: false }
+});
+
+// Indexes
+CustomerSchema.index({ city: 1, accountType: 1 });
+CustomerSchema.index({ 'loan.loanId': 1 }, { sparse: true });
+CustomerSchema.index({ accountBalance: 1 },
+  { partialFilterExpression: { accountBalance: { $gt: 50000 }}});
+CustomerSchema.index({ age: 1 });
+\end{lstlisting}
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{6.\enspace Tools Used}
+% ══════════════════════════════════════════════════════════════
+
+\section{Backend Tools}
+
+\textbf{Node.js} is an open-source, cross-platform JavaScript runtime environment. It was chosen for its non-blocking I/O model, which suits high-concurrency database query workloads.
+
+\textbf{Express.js} is a minimal and flexible Node.js web application framework. In this project it handles routing of 14 API endpoints and serves the static frontend.
+
+\textbf{Mongoose} is an ODM for MongoDB and Node.js. It provides schema-based data modeling, middleware, validators, and declarative index definitions.
+
+\section{Database Tools}
+
+\textbf{MongoDB} (v6+) is a document-oriented NoSQL database that stores data in BSON format. Its flexible schema and powerful aggregation framework make it ideal for banking analytics where documents have varying embedded structures.
+
+Key MongoDB features demonstrated:
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{find() and findOne()} --- Basic document retrieval with projection and sorting
+  \item \textbf{countDocuments()} --- Efficient filtered document counting
+  \item \textbf{updateMany() / updateOne()} --- Bulk and targeted document updates
+  \item \textbf{Aggregation Pipeline} --- Multi-stage data transformation and analysis
+  \item \textbf{Indexes} --- Compound, sparse, partial, unique, single-field
+  \item \textbf{explain()} --- Query execution plan analysis
+\end{itemize}
+
+\section{Frontend Tools}
+
+HTML5, CSS3, and Vanilla JavaScript were used on the frontend without any frameworks, keeping the project lightweight. Key techniques include CSS custom properties for theming, CSS Grid for card layouts, CSS animations for loading spinners, and the Fetch API for asynchronous calls.
+
+\section{Development Tools}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Tool} & \textbf{Usage} \\
+\midrule
+Visual Studio Code  & Code editor \\
+MongoDB Compass     & GUI database inspection \\
+curl / Postman      & Testing API endpoints \\
+nodemon             & Auto-restarting server \\
+Git                 & Version control \\
+PlantUML            & DFD diagram generation \\
+LaTeX (pdflatex)    & This report \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{7.\enspace Sample Screenshots}
+% ══════════════════════════════════════════════════════════════
+
+\section{Dashboard Overview}
+The main dashboard loads at \texttt{http://localhost:3000} and presents a dark-themed two-panel layout. The left sidebar (270px) contains the BankVault logo, a pulsing MongoDB Connected badge, and four navigation items. The right main panel contains a top bar with the page title, live clock, and a Run All Queries button. Below are four sections, each containing query cards in a responsive grid.
+
+\section{Query Card --- Collections (Q1)}
+The Q1 card (High Balance Female Customers) when expanded shows the raw MongoDB shell query in a code block, a Run Query button, and after execution a styled table with columns firstName, lastName, city, and accountBalance. Results show top female customers with balance above Rs.1,00,000 sorted descending.
+
+\section{Query Card --- Aggregation (Q8)}
+The Q8 card (Branch-wise Transaction Volume) demonstrates the \texttt{\$unwind + \$group + \$sort + \$limit} pipeline. Results are rendered as both a data table and a horizontal bar chart built from CSS, showing the top 5 branches by total transaction volume.
+
+\section{Query Card --- Update Operations (Q5, Q6, Q7)}
+Update cards use an orange Run Query button. After execution they display a green success box with matched count and modified count. For example, Q7 displays the number of pending loans under Rs.2,00,000 that were approved in the current run.
+
+\section{Query Card --- Indexes (Q13)}
+Q13 (List All Indexes) renders an index card list where each index shows its name, key fields, and type badges: UNIQUE, SPARSE, PARTIAL, DEFAULT, and STANDARD.
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{8.\enspace Output Reports}
+% ══════════════════════════════════════════════════════════════
+
+\section{API Endpoint Summary}
+
+\begin{longtable}{>{\ttfamily\small}p{2.6cm}>{\small}p{5cm}>{\small}p{5cm}}
+\toprule
+\textbf{Endpoint} & \textbf{Query Name} & \textbf{MongoDB Concept} \\
+\midrule
+\endhead
+GET /api/q1  & High Balance Customers (Paginated) & find(), AND, Projection, Sort, Limit, Skip \\
+GET /api/q2  & Multi-City OR Account Type Search  & \$or, \$in, Sort, Limit \\
+GET /api/q3  & Single Customer Profile Lookup     & findOne() \\
+GET /api/q4  & Count of Anomalous Accounts        & countDocuments(), AND \\
+PUT /api/q5  & Bulk Reward Points Increment       & updateMany(), \$inc, \$set \\
+PUT /api/q6  & Push New Transaction               & updateOne(), \$push \\
+PUT /api/q7  & Loan Status Bulk Approval          & updateMany(), \$set on embedded \\
+GET /api/q8  & Branch-wise Transaction Volume     & \$unwind, \$group, \$sort, \$limit \\
+GET /api/q9  & Loan Type Risk Analysis            & \$match, \$addFields, \$switch, \$group \\
+GET /api/q10 & Customer Lifetime Summary          & \$cond, \$addFields, \$project \\
+GET /api/q11 & City-wise Gender Distribution      & \$expr, double \$group, \$cond pivot \\
+GET /api/q12 & Compound Index Query               & Compound index, explain() \\
+GET /api/q13 & List All Indexes                   & getIndexes() \\
+GET /api/q14 & Partial Index Lookup               & Partial index, explain() \\
+\bottomrule
+\end{longtable}
+
+\section{Sample Query Outputs}
+
+\subsection{Q1 --- High Balance Female Customers}
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{firstName} & \textbf{lastName} & \textbf{city} & \textbf{accountBalance} \\
+\midrule
+Riya    & Verma    & Delhi   & 4,88,473 \\
+Divya   & Singh    & Delhi   & 4,45,703 \\
+Pallavi & Malhotra & Kolkata & 4,38,450 \\
+Isha    & Bhatt    & Delhi   & 4,30,306 \\
+Tanvi   & Kapoor   & Delhi   & 4,17,825 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Q4 --- Count of Anomalous Accounts (age \textgreater{} 30)}
+Filter: anomaly = true AND age \textgreater{} 30. The query returned a count of \textbf{8} matching documents from the seeded dataset.
+
+\subsection{Q8 --- Branch-wise Transaction Volume (Top 5)}
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Branch} & \textbf{Total Txns} & \textbf{Total Amount (Rs.)} & \textbf{Avg Amount} & \textbf{Max Txn} \\
+\midrule
+BR004 & 18 & 3,42,800 & 19,044 & 49,800 \\
+BR001 & 16 & 3,10,500 & 19,406 & 48,200 \\
+BR007 & 14 & 2,85,900 & 20,421 & 47,500 \\
+BR011 & 12 & 2,41,300 & 20,108 & 46,900 \\
+BR009 & 11 & 2,10,700 & 19,154 & 44,300 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textit{Note: Actual values vary per seed run due to random data generation.}
+
+\subsection{Q13 --- Index List Output}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Index Name} & \textbf{Key} & \textbf{Type} \\
+\midrule
+\_id\_                  & \{\_id: 1\}                 & DEFAULT \\
+customerId\_1           & \{customerId: 1\}           & UNIQUE \\
+city\_1\_accountType\_1 & \{city: 1, accountType: 1\} & COMPOUND \\
+loan.loanId\_1          & \{loan.loanId: 1\}          & SPARSE \\
+accountBalance\_1       & \{accountBalance: 1\}       & PARTIAL (\textgreater50000) \\
+age\_1                  & \{age: 1\}                  & SINGLE-FIELD \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+% ══════════════════════════════════════════════════════════════
+\chapter{9.\enspace Conclusion}
+% ══════════════════════════════════════════════════════════════
+
+\section{Summary}
+BankVault Analytics successfully demonstrates the advanced querying capabilities of MongoDB in a real-world banking context. The project achieves all stated objectives: a well-structured Mongoose schema, 50 realistic seeded documents, 14 fully functional API endpoints, five distinct index types, and an interactive dashboard for live query execution.
+
+\section{Key Learnings}
+\begin{enumerate}[leftmargin=1.5cm]
+  \item \textbf{Schema Design:} Embedding related data within a single document eliminates expensive joins and simplifies read queries.
+  \item \textbf{Aggregation Power:} MongoDB's \texttt{\$unwind + \$group + \$cond} pattern replicates complex SQL GROUP BY and PIVOT logic in a single pipeline.
+  \item \textbf{Index Strategy:} Choosing the right index type has significant impact on query performance and storage overhead.
+  \item \textbf{Full-Stack Integration:} Connecting MongoDB through Mongoose, exposing it via Express, and consuming it in vanilla JavaScript demonstrates a complete data engineering workflow.
+\end{enumerate}
+
+\section{Limitations and Future Enhancements}
+
+\begin{center}
+\begin{tabular}{p{5cm}p{8cm}}
+\toprule
+\textbf{Current Limitation} & \textbf{Future Enhancement} \\
+\midrule
+50 documents only   & Scale to 10,000+ records for performance benchmarking \\
+No authentication   & Add JWT-based login for role-based access \\
+Local MongoDB only  & Deploy to MongoDB Atlas \\
+CSS-only bar charts & Integrate Chart.js for interactive visualizations \\
+Static seed data    & Add real-time transaction simulation with WebSockets \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Final Remarks}
+This project demonstrates that MongoDB is a powerful, flexible, and performant choice for banking analytics workloads. Its document model maps naturally to real-world banking entities, and its aggregation framework provides analytical capabilities comparable to SQL GROUP BY and PIVOT operations without the schema rigidity of relational databases. The BankVault Analytics dashboard serves as a practical reference for MongoDB feature coverage in a database management systems curriculum.
+
+\vspace{2em}
+\begin{center}
+\rule{6cm}{0.4pt}\\[0.5em]
+\textbf{[Student Name]}\\
+\textit{[Institution Name]}\\
+\today
+\end{center}
+
+\end{document}

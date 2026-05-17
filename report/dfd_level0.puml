@@ -1,0 +1,66 @@
+@startuml DFD_Level0_BankVaultAnalytics
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontStyle bold
+skinparam backgroundColor #E8EAF0
+skinparam ArrowColor #1A1A2E
+skinparam ArrowThickness 3
+skinparam ArrowFontSize 13
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor #1A1A2E
+skinparam TitleFontSize 18
+skinparam TitleFontStyle bold
+skinparam TitleFontColor #0D0D1A
+
+skinparam rectangle {
+  BackgroundColor #1A5276
+  BorderColor #0B2B40
+  BorderThickness 3
+  FontColor #FFFFFF
+  FontSize 15
+  FontStyle bold
+  RoundCorner 12
+}
+
+skinparam database {
+  BackgroundColor #1E8449
+  BorderColor #0B4B26
+  BorderThickness 3
+  FontColor #FFFFFF
+  FontSize 14
+  FontStyle bold
+}
+
+skinparam actor {
+  BackgroundColor #7D3C0A
+  BorderColor #4A2305
+  BorderThickness 3
+  FontColor #000000
+  FontSize 14
+  FontStyle bold
+}
+
+title <b>BankVault Analytics — DFD Level 0 (Context Diagram)</b>\n
+
+' ── External Entities ──────────────────────────────────
+actor "Bank Analyst /\nDashboard User" as USER
+actor "Database\nAdministrator" as DBA
+
+' ── Central Process ────────────────────────────────────
+rectangle "  0\n\n<b>BankVault\nAnalytics\nSystem</b>  " as SYSTEM
+
+' ── External Data Store ────────────────────────────────
+database "MongoDB\n(bankvault DB)" as DB
+
+' ── Data Flows ─────────────────────────────────────────
+USER --> SYSTEM : <b>Query Request</b>\n(Select & Run Query)
+SYSTEM --> USER : <b>Query Results</b>\n(Tables / Charts / JSON)
+
+DBA --> SYSTEM : <b>Seed / Configure</b>\nDatabase
+SYSTEM --> DBA  : <b>Index Info &</b>\n<b>Execution Stats</b>
+
+SYSTEM --> DB : <b>Read / Write</b>\n(find, aggregate,\nupdateMany, $push)
+DB --> SYSTEM  : <b>Customer Documents</b>\n(Transactions, Loans,\nCards, Feedback)
+
+@enduml
